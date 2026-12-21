@@ -4,6 +4,7 @@ const topicDefinitions = [
   { title: 'React Interview', category: 'React', icon: 'R', tone: 'violet', sourceRaw: 'https://raw.githubusercontent.com/sudheerj/reactjs-interview-questions/master/README.md' },
   { title: 'JavaScript Interview', category: 'JavaScript', icon: 'JS', tone: 'yellow', sourceRaw: 'https://raw.githubusercontent.com/sudheerj/javascript-interview-questions/master/README.md' },
   { title: 'TypeScript Interview', category: 'TypeScript', icon: 'TS', tone: 'blue', sourceRaw: 'https://raw.githubusercontent.com/Devinterview-io/typescript-interview-questions/main/README.md' },
+  { title: 'System Design Interview', category: 'System Design', icon: 'SD', tone: 'green', sourceRaw: 'https://raw.githubusercontent.com/AkshayAshokCode/System-Design-Interview-Questions-and-Answers/main/README.md' },
 ];
 
 const questions = [
@@ -56,6 +57,10 @@ export default function App() {
         let count = 0;
         if (topic.category === 'TypeScript') {
           count = (markdown.match(/^##\s+\d+\.\s+/gm) || []).length;
+        } else if (topic.category === 'System Design') {
+          const counts = [...markdown.matchAll(/^\|\s*(\d{2})\s*\|[^|]*\|[^|]*\|\s*(\d+)\s*\|/gm)]
+            .map((match) => Number(match[2]));
+          count = counts.reduce((sum, value) => sum + value, 0);
         } else {
           count = (markdown.match(/^\|\s*\d+\s*\|\s*\[.+?\]\(#.+?\)\s*\|/gm) || []).length;
         }

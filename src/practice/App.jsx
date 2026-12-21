@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import GitHubInterviewCatalog from './concepts/GitHubInterviewCatalog.jsx';
+import SystemDesignCatalog from './concepts/SystemDesignCatalog.jsx';
 
 const concepts = [
   {
@@ -38,6 +39,13 @@ const concepts = [
       sourceRaw="https://raw.githubusercontent.com/sudheerj/javascript-interview-questions/master/README.md"
     />,
   },
+  {
+    id: 'system-design-400',
+    label: '400 System Design Q&A',
+    parent: 'System Design',
+    group: 'System Design Interview',
+    component: () => <SystemDesignCatalog />,
+  },
 ];
 
 export default function App() {
@@ -59,7 +67,7 @@ export default function App() {
         <aside className="concept-sidebar">
           <p className="eyebrow">INTERVIEW PREPARATION</p>
           <div className="parent-navigation" aria-label="Interview topics">
-            {['React', 'TypeScript', 'JavaScript'].map((parent) => (
+            {['React', 'TypeScript', 'JavaScript', 'System Design'].map((parent) => (
               <button
                 key={parent}
                 className={activeParent === parent ? 'parent-button active' : 'parent-button'}

@@ -122,6 +122,119 @@
   background: #dedafd;
 }
 
+.system-design-layout {
+  display: grid;
+  grid-template-columns: 230px 280px minmax(0, 1fr);
+  gap: 16px;
+  min-height: calc(100vh - 230px);
+}
+
+.system-topic-browser,
+.system-question-browser {
+  overflow: hidden;
+  border: 1px solid #edf0f4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.system-topic-list {
+  max-height: calc(100vh - 390px);
+  min-height: 300px;
+  overflow-y: auto;
+  border-top: 1px solid #edf0f4;
+}
+
+.system-topic {
+  width: 100%;
+  min-height: 54px;
+  display: grid;
+  grid-template-columns: 28px 1fr 24px;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-bottom: 1px solid #f1f3f6;
+  padding: 8px 10px;
+  color: #667084;
+  background: #fff;
+  text-align: left;
+}
+
+.system-topic span,
+.system-topic em {
+  color: #aaaebb;
+  font-size: 11px;
+  font-style: normal;
+  text-align: center;
+}
+
+.system-topic strong {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.system-topic.active {
+  background: #f1f0fc;
+}
+
+.system-topic.active strong {
+  color: #6556d9;
+}
+
+.system-question-heading {
+  height: 40px;
+  display: flex;
+  align-items: center;
+  padding: 0 12px;
+  border-bottom: 1px solid #edf0f4;
+  color: #969dab;
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: .6px;
+}
+
+.system-question-browser .question-browser-list {
+  max-height: calc(100vh - 380px);
+  min-height: 300px;
+  border-top: 0;
+}
+
+.system-answer blockquote {
+  margin: 14px 0;
+  border-left: 3px solid #6556d9;
+  border-radius: 0 8px 8px 0;
+  padding: 12px 16px;
+  color: #5d6675;
+  background: #f7f7fd;
+}
+
+.answer-table {
+  overflow-x: auto;
+  margin: 16px 0;
+  border: 1px solid #edf0f4;
+  border-radius: 8px;
+}
+
+.answer-table table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 14px;
+}
+
+.answer-table th,
+.answer-table td {
+  border-bottom: 1px solid #edf0f4;
+  border-right: 1px solid #edf0f4;
+  padding: 10px 12px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.answer-table th {
+  color: #4d5665;
+  background: #f8f9fb;
+}
+
 .interview-answer {
   max-height: 270px;
   overflow: auto;
@@ -376,6 +489,15 @@
 @media (max-width: 760px) {
   .catalog-layout {
     grid-template-columns: 1fr;
+  }
+
+  .system-design-layout {
+    grid-template-columns: 1fr;
+  }
+
+  .system-topic-list,
+  .system-question-browser .question-browser-list {
+    max-height: 260px;
   }
 
   .question-browser-list {
