@@ -1,10 +1,9 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 
-const topics = [
-  { title: 'React Hooks', category: 'React', questions: 24, progress: 68, icon: 'H', tone: 'violet' },
-  { title: 'JavaScript Core', category: 'JavaScript', questions: 32, progress: 45, icon: 'JS', tone: 'yellow' },
-  { title: 'Web APIs', category: 'Browser', questions: 18, progress: 32, icon: 'W', tone: 'blue' },
-  { title: 'State Management', category: 'Architecture', questions: 20, progress: 54, icon: 'S', tone: 'green' },
+const topicDefinitions = [
+  { title: 'React Interview', category: 'React', icon: 'R', tone: 'violet', sourceRaw: 'https://raw.githubusercontent.com/sudheerj/reactjs-interview-questions/master/README.md' },
+  { title: 'JavaScript Interview', category: 'JavaScript', icon: 'JS', tone: 'yellow', sourceRaw: 'https://raw.githubusercontent.com/sudheerj/javascript-interview-questions/master/README.md' },
+  { title: 'TypeScript Interview', category: 'TypeScript', icon: 'TS', tone: 'blue', sourceRaw: 'https://raw.githubusercontent.com/Devinterview-io/typescript-interview-questions/main/README.md' },
 ];
 
 const questions = [
@@ -38,6 +37,50 @@ export default function App() {
   const [query, setQuery] = useState('');
   const [completed, setCompleted] = useState(() => new Set(questions.filter((item) => item.done).map((item) => item.id)));
   const [started, setStarted] = useState(false);
+  const [tracker, setTracker] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('interview-practice-tracker') || '{}');
+    } catch {
+      return {};
+    }
+  });
+  const [topicTotals, setTopicTotals] = useState({});
+
+  useEffect(() => {
+    let active = true;
+    Promise.all(topicDefinitions.map(async (topic) => {
+      try {
+        const response = await fetch(topic.sourceRaw);
+        if (!response.ok) return [topic.title, 0];
+        const markdown = await response.text();
+        let count = 0;
+        if (topic.category === 'TypeScript') {
+          count = (markdown.match(/^##\s+\d+\.\s+/gm) || []).length;
+        } else {
+          count = (markdown.match(/^\|\s*\d+\s*\|\s*\[.+?\]\(#.+?\)\s*\|/gm) || []).length;
+        }
+        return [topic.title, count];
+      } catch {
+        return [topic.title, 0];
+      }
+    })).then((entries) => {
+      if (active) setTopicTotals(Object.fromEntries(entries));
+    });
+    const refreshTracker = () => {
+      try {
+        setTracker(JSON.parse(localStorage.getItem('interview-practice-tracker') || '{}'));
+      } catch {
+        setTracker({});
+      }
+    };
+    window.addEventListener('storage', refreshTracker);
+    window.addEventListener('focus', refreshTracker);
+    return () => {
+      active = false;
+      window.removeEventListener('storage', refreshTracker);
+      window.removeEventListener('focus', refreshTracker);
+    };
+  }, []);
   const now = new Date();
   const windowsUsername = __WINDOWS_USERNAME__;
   const displayName = windowsUsername
@@ -59,8 +102,15 @@ export default function App() {
   }).format(now);
 
   const filteredTopics = useMemo(
-    () => topics.filter((topic) => `${topic.title} ${topic.category}`.toLowerCase().includes(query.toLowerCase())),
-    [query],
+    () => topicDefinitions
+      .map((topic) => {
+        const questions = topicTotals[topic.title] || 0;
+        const confirmed = Object.keys(tracker).filter((key) => key.startsWith(`${topic.sourceRaw}:`)).length;
+        const progress = questions ? Math.round((confirmed / questions) * 100) : 0;
+        return { ...topic, questions, confirmed, progress };
+      })
+      .filter((topic) => `${topic.title} ${topic.category}`.toLowerCase().includes(query.toLowerCase())),
+    [query, topicTotals, tracker],
   );
 
   const toggleQuestion = (id) => {
@@ -137,7 +187,7 @@ export default function App() {
               {filteredTopics.map((topic) => (
                 <article className="topic-card" key={topic.title}>
                   <div className={`topic-icon ${topic.tone}`}>{topic.icon}</div>
-                  <div className="topic-main"><span className="topic-category">{topic.category}</span><h3>{topic.title}</h3><p>{topic.questions} questions</p></div>
+                  <div className="topic-main"><span className="topic-category">{topic.category}</span><h3>{topic.title}</h3><p>{topic.confirmed} of {topic.questions} confirmed</p></div>
                   <div className="progress-row"><div className="progress-track"><span style={{ width: `${topic.progress}%` }} /></div><strong>{topic.progress}%</strong></div>
                 </article>
               ))}

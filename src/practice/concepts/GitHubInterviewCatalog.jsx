@@ -239,6 +239,13 @@ export default function GitHubInterviewCatalog({ title, eyebrow, source, sourceR
   const [query, setQuery] = useState('');
   const [page, setPage] = useState(1);
   const [status, setStatus] = useState('loading');
+  const [tracker, setTracker] = useState(() => {
+    try {
+      return JSON.parse(localStorage.getItem('interview-practice-tracker') || '{}');
+    } catch {
+      return {};
+    }
+  });
 
   useEffect(() => {
     let active = true;
@@ -276,6 +283,18 @@ export default function GitHubInterviewCatalog({ title, eyebrow, source, sourceR
   const safePage = Math.min(page, pageCount);
   const visible = filtered.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
   const selected = questions.find((question) => question.id === selectedId) || filtered[0];
+  const trackerKey = `${sourceRaw}:${selected?.number || ''}`;
+  const isConfirmed = Boolean(tracker[trackerKey]);
+
+  const toggleConfirmed = () => {
+    setTracker((current) => {
+      const next = { ...current };
+      if (next[trackerKey]) delete next[trackerKey];
+      else next[trackerKey] = new Date().toISOString();
+      localStorage.setItem('interview-practice-tracker', JSON.stringify(next));
+      return next;
+    });
+  };
 
   useEffect(() => {
     setPage(1);
@@ -307,8 +326,8 @@ export default function GitHubInterviewCatalog({ title, eyebrow, source, sourceR
               className="question-search"
               value={query}
               onChange={(event) => setQuery(event.target.value)}
-              placeholder="Search all JavaScript questions"
-              aria-label="Search JavaScript questions"
+              placeholder={`Search ${title}`}
+              aria-label={`Search ${title}`}
             />
             <div className="question-browser-list">
               {visible.map((question) => (
@@ -335,6 +354,16 @@ export default function GitHubInterviewCatalog({ title, eyebrow, source, sourceR
               <div className="panel-title"><span>Question {selected.number}</span><strong>GitHub answer</strong></div>
               <div className="catalog-answer-content">
                 <h2>{selected.title}</h2>
+                <div className="practice-confirmation">
+                  <button
+                    type="button"
+                    className={isConfirmed ? 'confirm-practice confirmed' : 'confirm-practice'}
+                    onClick={toggleConfirmed}
+                  >
+                    {isConfirmed ? '✓ Practiced and confirmed' : '✓ I practiced this question'}
+                  </button>
+                  <span>{isConfirmed ? 'Saved to your tracker' : 'Confirm after answering it yourself'}</span>
+                </div>
                 {selected.blocks?.length
                   ? selected.blocks.map((block, index) => {
                       if (block.type === 'paragraph') return <p key={index}>{block.text}</p>;

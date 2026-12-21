@@ -342,6 +342,37 @@
   font-size: 12px;
 }
 
+.practice-confirmation {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin: 0 0 18px;
+  border: 1px solid #eceef3;
+  border-radius: 9px;
+  padding: 10px;
+  background: #fafbfc;
+}
+
+.practice-confirmation span {
+  color: #969dab;
+  font-size: 12px;
+}
+
+.confirm-practice {
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  color: #6556d9;
+  background: #efeffb;
+  font-weight: 800;
+}
+
+.confirm-practice.confirmed {
+  color: #fff;
+  background: #4f9a78;
+}
+
 @media (max-width: 760px) {
   .catalog-layout {
     grid-template-columns: 1fr;
