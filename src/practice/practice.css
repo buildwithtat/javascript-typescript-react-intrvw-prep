@@ -235,6 +235,22 @@
   background: #f8f9fb;
 }
 
+.java-program-layout {
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+
+.dsa-browser-list {
+  padding-bottom: 8px;
+}
+
+.dsa-group h2 {
+  margin: 12px 10px 5px;
+  color: #a1a7b3;
+  font-size: 10px;
+  letter-spacing: .7px;
+  text-transform: uppercase;
+}
+
 .interview-answer {
   max-height: 270px;
   overflow: auto;

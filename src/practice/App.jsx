@@ -1,6 +1,8 @@
 import { useState } from 'react';
 import GitHubInterviewCatalog from './concepts/GitHubInterviewCatalog.jsx';
 import SystemDesignCatalog from './concepts/SystemDesignCatalog.jsx';
+import JavaProgramsCatalog from './concepts/JavaProgramsCatalog.jsx';
+import DsaCatalog from './concepts/DsaCatalog.jsx';
 
 const concepts = [
   {
@@ -46,6 +48,32 @@ const concepts = [
     group: 'System Design Interview',
     component: () => <SystemDesignCatalog />,
   },
+  {
+    id: 'java-questions',
+    label: 'Java Interview Q&A',
+    parent: 'Java',
+    group: 'Java Interview',
+    component: () => <GitHubInterviewCatalog
+      title="Java Interview Questions"
+      eyebrow="Java Interview Questions"
+      source="https://github.com/sudheerj/java-interview-questions"
+      sourceRaw="https://raw.githubusercontent.com/sudheerj/java-interview-questions/master/README.md"
+    />,
+  },
+  {
+    id: 'java-programs',
+    label: 'Java Interview Programs',
+    parent: 'Java',
+    group: 'Coding Programs',
+    component: () => <JavaProgramsCatalog />,
+  },
+  {
+    id: 'dsa-java',
+    label: 'Java DSA Solutions',
+    parent: 'DSA',
+    group: 'Data Structures and Algorithms',
+    component: () => <DsaCatalog />,
+  },
 ];
 
 export default function App() {
@@ -67,7 +95,7 @@ export default function App() {
         <aside className="concept-sidebar">
           <p className="eyebrow">INTERVIEW PREPARATION</p>
           <div className="parent-navigation" aria-label="Interview topics">
-            {['React', 'TypeScript', 'JavaScript', 'System Design'].map((parent) => (
+            {['React', 'TypeScript', 'JavaScript', 'System Design', 'Java', 'DSA'].map((parent) => (
               <button
                 key={parent}
                 className={activeParent === parent ? 'parent-button active' : 'parent-button'}

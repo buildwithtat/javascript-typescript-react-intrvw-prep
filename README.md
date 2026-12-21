@@ -6,6 +6,9 @@ A React and Vite interview-practice application with searchable interview questi
 - [ReactJS Interview Questions](https://github.com/sudheerj/reactjs-interview-questions)
 - [TypeScript Interview Questions](https://github.com/Devinterview-io/typescript-interview-questions)
 - [System Design Interview Questions](https://github.com/AkshayAshokCode/System-Design-Interview-Questions-and-Answers)
+- [Java Interview Questions](https://github.com/sudheerj/java-interview-questions)
+- [Java Interview Programs](https://github.com/sathishmepco/Java-Interview-Programs)
+- [Java DSA Solutions](https://vishal023.github.io/Data-Structure-and-Algorithms/)
 
 The app also tracks confirmed practice progress in browser local storage and displays it on the dashboard.
 

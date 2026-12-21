@@ -50,7 +50,7 @@ h1 { margin: 0; font-family: 'Manrope', sans-serif; font-size: 32px; line-height
 .section-heading { display: flex; align-items: flex-end; justify-content: space-between; margin-bottom: 16px; }
 .section-heading h2 { margin: 0; font-family: 'Manrope', sans-serif; font-size: 18px; }.section-heading p { margin: 4px 0 0; color:#969daa; font-size:13px; }
 .text-button { display:flex; align-items:center; gap:6px; border:0; color:#6556d9; background:transparent; font-weight:700; }
-.topic-grid { display:grid; grid-template-columns: repeat(4, minmax(0,1fr)); gap:14px; }
+.topic-grid { display:grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap:14px; }
 .topic-card { min-width:0; display:grid; grid-template-columns:48px 1fr; gap:12px; padding:16px; background:#fff; border:1px solid #edf0f4; border-radius:12px; box-shadow:0 4px 14px rgba(24,34,48,.025); transition:.2s ease; }
 .topic-card:hover { transform:translateY(-2px); box-shadow:0 10px 24px rgba(24,34,48,.07); }
 .topic-icon { width:48px; height:48px; display:grid; place-items:center; border-radius:10px; font-size:12px; font-weight:800; }
