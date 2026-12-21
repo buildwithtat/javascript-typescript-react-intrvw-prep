@@ -1,23 +1,7 @@
 import { useState } from 'react';
-import UseStatePractice from './concepts/UseStatePractice.jsx';
-import UseEffectPractice from './concepts/UseEffectPractice.jsx';
-import HookLesson from './concepts/HookLesson.jsx';
-import UseReducerPractice from './concepts/UseReducerPractice.jsx';
-import { hookLessons } from './concepts/hooks.js';
 import GitHubInterviewCatalog from './concepts/GitHubInterviewCatalog.jsx';
 
 const concepts = [
-  { id: 'use-state', label: 'useState', parent: 'React', group: 'Core Hooks', component: UseStatePractice },
-  { id: 'use-effect', label: 'useEffect', parent: 'React', group: 'Core Hooks', component: UseEffectPractice },
-  ...hookLessons.map((lesson) => ({
-    id: lesson.id,
-    label: lesson.name,
-    parent: 'React',
-    group: lesson.group.includes('React 19') ? 'React 19 Hooks' : 'Functional Hooks',
-    component: lesson.id === 'use-reducer'
-      ? UseReducerPractice
-      : () => <HookLesson lesson={lesson} />,
-  })),
   {
     id: 'typescript-100',
     label: '100 TypeScript Q&A',
