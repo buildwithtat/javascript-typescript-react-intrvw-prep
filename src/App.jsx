@@ -7,6 +7,7 @@ const topicDefinitions = [
   { title: 'System Design Interview', category: 'System Design', icon: 'SD', tone: 'green', sourceRaw: 'https://raw.githubusercontent.com/AkshayAshokCode/System-Design-Interview-Questions-and-Answers/main/README.md' },
   { title: 'Java Interview', category: 'Java', icon: 'JV', tone: 'yellow', sourceRaw: 'https://raw.githubusercontent.com/sudheerj/java-interview-questions/master/README.md' },
   { title: 'DSA in Java', category: 'DSA', icon: 'DSA', tone: 'violet', sourceRaw: 'https://vishal023.github.io/Data-Structure-and-Algorithms/' },
+  { title: 'Realtime Interview Notes', category: 'Interview Notes', icon: 'IN', tone: 'green', sourceRaw: 'https://raw.githubusercontent.com/sunilsoni/interviewnotes/main/README.md' },
 ];
 
 const questions = [
@@ -59,6 +60,8 @@ export default function App() {
         let count = 0;
         if (topic.category === 'TypeScript') {
           count = (markdown.match(/^##\s+\d+\.\s+/gm) || []).length;
+        } else if (topic.category === 'Interview Notes') {
+          count = (markdown.match(/^\s*[-*]\s+\[[^\]]+\]\(/gm) || []).length;
         } else if (topic.category === 'Java') {
           count = (markdown.match(/^\|\s*\d+\s*\|\s*\[.+?\]\(#.+?\)\s*\|/gm) || []).length;
         } else if (topic.category === 'System Design') {

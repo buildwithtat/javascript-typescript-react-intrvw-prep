@@ -3,6 +3,7 @@ import GitHubInterviewCatalog from './concepts/GitHubInterviewCatalog.jsx';
 import SystemDesignCatalog from './concepts/SystemDesignCatalog.jsx';
 import JavaProgramsCatalog from './concepts/JavaProgramsCatalog.jsx';
 import DsaCatalog from './concepts/DsaCatalog.jsx';
+import InterviewNotesCatalog from './concepts/InterviewNotesCatalog.jsx';
 
 const concepts = [
   {
@@ -74,6 +75,13 @@ const concepts = [
     group: 'Data Structures and Algorithms',
     component: () => <DsaCatalog />,
   },
+  {
+    id: 'interview-notes',
+    label: 'Realtime Interview Notes',
+    parent: 'Interview Notes',
+    group: 'Technology Notes',
+    component: () => <InterviewNotesCatalog />,
+  },
 ];
 
 export default function App() {
@@ -95,7 +103,7 @@ export default function App() {
         <aside className="concept-sidebar">
           <p className="eyebrow">INTERVIEW PREPARATION</p>
           <div className="parent-navigation" aria-label="Interview topics">
-            {['React', 'TypeScript', 'JavaScript', 'System Design', 'Java', 'DSA'].map((parent) => (
+            {['React', 'TypeScript', 'JavaScript', 'System Design', 'Java', 'DSA', 'Interview Notes'].map((parent) => (
               <button
                 key={parent}
                 className={activeParent === parent ? 'parent-button active' : 'parent-button'}
