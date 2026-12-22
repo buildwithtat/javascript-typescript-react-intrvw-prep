@@ -27,24 +27,228 @@ const scenarios = [
     title: 'Design a high-volume account transaction API',
     answer:
       'Clarify the account operation, consistency, idempotency, throughput, latency, audit, and regional requirements. Use a REST endpoint, JWT authentication, Spring Security, an idempotency key, a transactional service, database constraints, optimistic locking or a ledger, and an audit event. Publish account events to Kafka, add retries and DLQ handling, and expose metrics and correlation IDs. React should show loading, retryable failures, and account state without trusting client balances.',
+    endToEnd: {
+      requirements: 'Support transfer, deposit, and withdrawal; return in under 500 ms; handle duplicate retries; preserve balance correctness; retain a durable audit trail.',
+      diagram: 'React → API Gateway → JWT/Security → Account Controller → Transaction Service → PostgreSQL\n                                                          ↘ Idempotency Store\n                                                          ↘ Outbox → Kafka → Audit/Notifications',
+      sql: `CREATE TABLE accounts (
+  account_id BIGINT PRIMARY KEY,
+  balance_minor BIGINT NOT NULL CHECK (balance_minor >= 0),
+  version BIGINT NOT NULL
+);
+
+CREATE TABLE ledger_entries (
+  entry_id UUID PRIMARY KEY,
+  account_id BIGINT NOT NULL,
+  amount_minor BIGINT NOT NULL,
+  direction VARCHAR(6) CHECK (direction IN ('DEBIT','CREDIT')),
+  idempotency_key VARCHAR(100) NOT NULL UNIQUE,
+  created_at TIMESTAMP NOT NULL
+);`,
+      spring: `@RestController
+@RequestMapping("/api/v1/accounts")
+class AccountController {
+  private final AccountTransactionService service;
+
+  @PostMapping("/transfers")
+  ResponseEntity<TransferResponse> transfer(
+      @RequestHeader("Idempotency-Key") String key,
+      @Valid @RequestBody TransferRequest request) {
+    return ResponseEntity.ok(service.transfer(key, request));
+  }
+}
+
+@Service
+class AccountTransactionService {
+  @Transactional
+  public TransferResponse transfer(String key, TransferRequest request) {
+    if (idempotencyStore.exists(key)) {
+      return idempotencyStore.load(key);
+    }
+    Account from = accountRepository.findByIdForUpdate(request.fromId());
+    Account to = accountRepository.findByIdForUpdate(request.toId());
+    if (from.balanceMinor() < request.amountMinor()) {
+      throw new InsufficientFundsException();
+    }
+    from.debit(request.amountMinor());
+    to.credit(request.amountMinor());
+    ledgerRepository.save(LedgerEntry.of(key, request));
+    outboxRepository.save(new OutboxEvent("TRANSFER_COMPLETED", request));
+    idempotencyStore.save(key, TransferResponse.accepted(key));
+    return TransferResponse.accepted(key);
+  }
+}`,
+      react: `async function transfer(request, idempotencyKey) {
+  const response = await fetch('/api/v1/accounts/transfers', {
+    method: 'POST',
+    headers: {
+      'Content-Type': 'application/json',
+      'Idempotency-Key': idempotencyKey,
+    },
+    body: JSON.stringify(request),
+  });
+  if (!response.ok) throw await response.json();
+  return response.json();
+}
+
+// Render loading, 409 duplicate/conflict, 422 insufficient funds,
+// 429 retry-after, and server-returned transfer status.`,
+      testing: 'Use Testcontainers for PostgreSQL and Kafka. Test debit/credit atomicity, insufficient funds, duplicate idempotency keys, deadlock retry, and outbox delivery.',
+      tradeoffs: 'Strong consistency gives correct balances but can serialize hot accounts. Optimistic locking reduces blocking but may increase retries. Kafka keeps audit delivery decoupled but makes the final event asynchronously visible.',
+    },
   },
   {
     category: 'JPMC Round Scenario',
     title: 'Build a React page that safely displays financial data',
     answer:
       'Use TypeScript props, controlled inputs, accessible components, and a single data-loading state. Fetch with an AbortController, invalidate stale responses, handle 401/403/429/5xx, and never format currency or risk decisions only on the client. Render monetary values from server-authoritative minor units, use stable keys, memoize expensive derived values only after measurement, and prevent sensitive data from appearing in logs.',
+    endToEnd: {
+      requirements: 'Display owned accounts, prevent stale balances, handle loading and API failures, remain accessible, and keep currency values server-controlled.',
+      diagram: 'React + TanStack Query → API Gateway → Spring Account API → PostgreSQL\n             ↘ Abort stale request\n             ↘ 401/403/429/5xx UI states',
+      sql: `SELECT account_id, balance_minor, currency, updated_at
+FROM accounts
+WHERE owner_id = :ownerId
+ORDER BY account_id;`,
+      spring: `@GetMapping("/api/v1/accounts")
+@PreAuthorize("hasAuthority('ACCOUNT_READ')")
+Page<AccountResponse> accounts(
+    @AuthenticationPrincipal Jwt jwt,
+    @RequestParam(defaultValue = "0") int page) {
+  return accountService.findOwnedBy(jwt.getSubject(), page);
+}
+
+record AccountResponse(
+  String id,
+  long balanceMinor,
+  String currency,
+  Instant updatedAt
+) {}`,
+      react: `type Account = {
+  id: string;
+  balanceMinor: number;
+  currency: string;
+  updatedAt: string;
+};
+
+function useAccounts() {
+  return useQuery({
+    queryKey: ['accounts'],
+    queryFn: () =>
+      fetch('/api/v1/accounts', { credentials: 'include' })
+        .then(response => {
+          if (!response.ok) throw new Error(String(response.status));
+          return response.json();
+        }),
+    staleTime: 15_000,
+  });
+}
+
+function formatMoney(account: Account) {
+  return new Intl.NumberFormat('en-US', {
+    style: 'currency',
+    currency: account.currency,
+  }).format(account.balanceMinor / 100);
+}`,
+      testing: 'Test loading, empty, 401, 403, 429, timeout, refresh, stale data, keyboard navigation, screen readers, and currency formatting.',
+      tradeoffs: 'Polling is simple but creates load. SSE or WebSocket provides freshness but requires reconnection, authentication, and event-version handling.',
+    },
   },
   {
     category: 'JPMC Round Scenario',
     title: 'Explain how you would migrate a monolith to microservices',
     answer:
       'Start with a business-capability and data-owner map. Extract one bounded context behind a strangler interface, maintain dual-write or an outbox only temporarily, and add observability before migration. Prefer domain events and an API contract. Expand with feature flags and rollback plans. Avoid distributed transactions when a saga or eventual-consistency workflow is more suitable.',
+    endToEnd: {
+      requirements: 'Reduce migration risk, preserve user behavior, keep ownership clear, migrate one bounded context, and maintain an immediate rollback path.',
+      diagram: 'Users → Strangler Gateway → Legacy App / Accounts Microservice\n                                    ↘ Shared Migration DB\n                                     ↘ Outbox → Kafka',
+      sql: `CREATE TABLE migration_outbox (
+  id UUID PRIMARY KEY,
+  aggregate_id VARCHAR(100),
+  event_type VARCHAR(100),
+  payload JSONB,
+  published_at TIMESTAMP NULL
+);
+
+CREATE TABLE shadow_reads (
+  request_id UUID PRIMARY KEY,
+  legacy_result JSONB,
+  microservice_result JSONB,
+  mismatch BOOLEAN
+);`,
+      spring: `@RestController
+@RequestMapping("/api/v1/accounts")
+class AccountStranglerController {
+  private final LegacyClient legacy;
+  private final AccountService accounts;
+
+  @GetMapping("/{id}")
+  AccountResponse find(@PathVariable String id) {
+    if (featureFlags.accountsServiceEnabled()) {
+      return accounts.find(id);
+    }
+    return legacy.find(id);
+  }
+}
+
+@Transactional
+void createAccount(CreateAccountCommand command) {
+  Account account = accountRepository.save(Account.from(command));
+  outboxRepository.save(MigrationEvent.accountCreated(account));
+}`,
+      react: `const request = await fetch('/api/v1/accounts/current');
+const account = await request.json();
+
+// Use the same API contract during migration.
+// Use one feature-flagged client adapter per bounded context.
+// Log contract mismatch only with privacy-safe identifiers.`,
+      testing: 'Run shadow reads, contract tests, CDC reconciliation, replay tests, rollback drills, and compare legacy versus microservice outputs.',
+      tradeoffs: 'A strangler gateway controls rollout but may become a routing bottleneck. Shared databases speed migration but delay true ownership. Dual writes are transitional and should be replaced by events and the outbox.',
+    },
   },
   {
     category: 'JPMC Round Scenario',
     title: 'Design secure AWS deployment for a Spring Boot application',
     answer:
       'Deploy containers to ECS or EKS behind an Application Load Balancer. Place private subnets around services and databases, terminate TLS at the edge or load balancer, use IAM roles rather than access keys, store secrets in Secrets Manager, and rotate credentials. Use RDS Multi-AZ for relational data, CloudWatch for metrics and alarms, and least-privilege security groups. Deploy with immutable artifacts and a rolling or canary release.',
+    endToEnd: {
+      requirements: 'Protect data, meet availability targets, separate public and private networks, support zero-downtime release, and retain audit and operational visibility.',
+      diagram: 'Internet → WAF/ALB → ECS/EKS Private Subnets → Spring Boot\n                                      ↘ RDS Multi-AZ\n                                      ↘ Secrets Manager/IAM\n                                      ↘ CloudWatch/X-Ray',
+      sql: `CREATE TABLE audit_events (
+  event_id UUID PRIMARY KEY,
+  actor_id VARCHAR(100),
+  action VARCHAR(100),
+  resource_id VARCHAR(100),
+  created_at TIMESTAMP NOT NULL
+);
+
+CREATE INDEX idx_audit_resource
+ON audit_events(resource_id, created_at DESC);`,
+      spring: `@RestController
+@RequestMapping("/api/v1")
+class HealthController {
+  @GetMapping("/private/status")
+  Status status(@AuthenticationPrincipal Jwt jwt) {
+    return new Status("healthy", jwt.getSubject());
+  }
+}
+
+@Configuration
+class AwsConfig {
+  @Bean
+  AuditService auditService(CloudWatchAuditClient client) {
+    return new CloudWatchAuditService(client);
+  }
+}`,
+      react: `async function loadPrivateStatus() {
+  const response = await fetch('/api/v1/private/status', {
+    credentials: 'include',
+  });
+  if (response.status === 401) redirectToLogin();
+  if (!response.ok) throw new Error('Service unavailable');
+  return response.json();
+}`,
+      testing: 'Test IAM denial, TLS, secrets rotation, RDS failover, unhealthy targets, rolling and rollback deployment, WAF rules, and audit delivery.',
+      tradeoffs: 'ECS is simpler for container operations. EKS offers Kubernetes portability but carries higher operational cost. Multi-AZ improves availability while cross-region adds latency and replication complexity.',
+    },
   },
 ];
 
@@ -622,7 +826,24 @@ export default function JpmcFullStackCatalog() {
           category: scenario.category,
           number: `JPMC-${index + 1}`,
           title: scenario.title,
-          blocks: [{ type: 'paragraph', text: scenario.answer }],
+          blocks: [
+            { type: 'subheading', text: 'Interview answer' },
+            { type: 'paragraph', text: scenario.answer },
+            scenario.endToEnd && { type: 'subheading', text: 'Requirements' },
+            scenario.endToEnd && { type: 'paragraph', text: scenario.endToEnd.requirements },
+            scenario.endToEnd && { type: 'subheading', text: 'End-to-end architecture' },
+            scenario.endToEnd && { type: 'diagram', text: scenario.endToEnd.diagram },
+            scenario.endToEnd && { type: 'subheading', text: 'SQL and data model' },
+            scenario.endToEnd && { type: 'code', text: scenario.endToEnd.sql },
+            scenario.endToEnd && { type: 'subheading', text: 'Spring Boot implementation' },
+            scenario.endToEnd && { type: 'code', text: scenario.endToEnd.spring },
+            scenario.endToEnd && { type: 'subheading', text: 'React integration' },
+            scenario.endToEnd && { type: 'code', text: scenario.endToEnd.react },
+            scenario.endToEnd && { type: 'subheading', text: 'Testing' },
+            scenario.endToEnd && { type: 'paragraph', text: scenario.endToEnd.testing },
+            scenario.endToEnd && { type: 'subheading', text: 'Trade-offs' },
+            scenario.endToEnd && { type: 'paragraph', text: scenario.endToEnd.tradeoffs },
+          ].filter(Boolean),
         })),
       ];
       setQuestions(withScenarios);
