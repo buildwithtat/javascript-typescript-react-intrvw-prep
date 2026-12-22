@@ -5,6 +5,7 @@ import JavaProgramsCatalog from './concepts/JavaProgramsCatalog.jsx';
 import DsaCatalog from './concepts/DsaCatalog.jsx';
 import InterviewNotesCatalog from './concepts/InterviewNotesCatalog.jsx';
 import JpmcFullStackCatalog from './concepts/JpmcFullStackCatalog.jsx';
+import JpmcCodingCatalog from './concepts/JpmcCodingCatalog.jsx';
 
 const concepts = [
   {
@@ -90,6 +91,13 @@ const concepts = [
     group: 'Company Interview Preparation',
     component: () => <JpmcFullStackCatalog />,
   },
+  {
+    id: 'jpmc-coding',
+    label: 'JPMC Coding Round',
+    parent: 'JPMC Coding Round',
+    group: 'Coding and Problem Solving',
+    component: () => <JpmcCodingCatalog />,
+  },
 ];
 
 export default function App() {
@@ -111,7 +119,7 @@ export default function App() {
         <aside className="concept-sidebar">
           <p className="eyebrow">INTERVIEW PREPARATION</p>
           <div className="parent-navigation" aria-label="Interview topics">
-            {['React', 'TypeScript', 'JavaScript', 'System Design', 'Java', 'DSA', 'Interview Notes', 'JPMC Full Stack'].map((parent) => (
+            {['React', 'TypeScript', 'JavaScript', 'System Design', 'Java', 'DSA', 'Interview Notes', 'JPMC Full Stack', 'JPMC Coding Round'].map((parent) => (
               <button
                 key={parent}
                 className={activeParent === parent ? 'parent-button active' : 'parent-button'}

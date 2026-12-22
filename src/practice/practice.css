@@ -312,6 +312,96 @@
   text-decoration: none;
 }
 
+.coding-layout {
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+
+.coding-browser .system-topic {
+  grid-template-columns: 64px 1fr 90px;
+}
+
+.coding-browser .system-topic span {
+  border-radius: 99px;
+  padding: 4px 5px;
+  background: #efeffb;
+  color: #6556d9;
+  text-align: center;
+  text-transform: uppercase;
+  font-weight: 800;
+}
+
+.coding-filter-bar {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.coding-filter-bar button {
+  height: 36px;
+  border: 1px solid #e5e8ef;
+  border-radius: 99px;
+  padding: 0 12px;
+  color: #747d8d;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.coding-filter-bar button.active {
+  border-color: #dedafd;
+  color: #6556d9;
+  background: #f0effb;
+}
+
+.coding-prompt,
+.coding-solution {
+  border: 1px solid #edf0f4;
+  border-radius: 10px;
+  padding: 16px;
+  background: #fafbfc;
+}
+
+.coding-prompt h3,
+.coding-solution h3 {
+  margin: 0 0 8px;
+  color: #565f6e;
+  font-size: 14px;
+}
+
+.coding-prompt p,
+.coding-solution p {
+  margin: 0 0 14px;
+  color: #667084;
+  line-height: 1.7;
+}
+
+.coding-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 14px;
+}
+
+.coding-actions button {
+  min-height: 38px;
+  border: 0;
+  border-radius: 8px;
+  padding: 0 12px;
+  color: #6556d9;
+  background: #efeffb;
+  font-weight: 800;
+}
+
+.coding-actions button.confirmed {
+  color: #fff;
+  background: #4f9a78;
+}
+
+.coding-solution {
+  margin-top: 14px;
+  background: #fff;
+}
+
 .spring-diagram {
   overflow-x: auto;
   margin: 12px 0 18px;
