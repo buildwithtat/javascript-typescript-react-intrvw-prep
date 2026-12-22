@@ -48,6 +48,171 @@ const scenarios = [
   },
 ];
 
+function getSpringDiagram(title) {
+  const normalized = title.toLowerCase();
+  if (normalized.includes('security')) return 'Client → JWT Filter → Security Filter Chain → Authorization → Controller';
+  if (normalized.includes('transaction')) return 'Controller → @Transactional Service → Repository → Database\n                                ↘ rollback on exception';
+  if (normalized.includes('jpa') || normalized.includes('n+1') || normalized.includes('repository')) return 'Service → Repository Interface → JPA Entity Manager → Database\n                      ↘ Fetch Plan / Join / Entity Graph';
+  if (normalized.includes('aop')) return 'Caller → Proxy/Aspect → Target Method\n          ↓ logging, transaction, security';
+  if (normalized.includes('kafka') || normalized.includes('messag')) return 'Producer → Kafka Topic → Consumer Group → Retry Topic / DLQ';
+  if (normalized.includes('actuator') || normalized.includes('tracing') || normalized.includes('profile')) return 'Application → Actuator/Micrometer → Metrics Server → Alerts';
+  if (normalized.includes('retry') || normalized.includes('circuit')) return 'Service → Circuit/Retry Wrapper → External Dependency\n                  ↘ open circuit / fallback';
+  if (normalized.includes('rest') || normalized.includes('mapping') || normalized.includes('controller')) return 'HTTP Client → DispatcherServlet → Handler Mapping → Controller → JSON';
+  if (normalized.includes('bean') || normalized.includes('container') || normalized.includes('context') || normalized.includes('component')) return 'Configuration/Annotations → Spring Context → Bean Registry → Dependency Injection';
+  if (normalized.includes('auto') || normalized.includes('starter') || normalized.includes('embedded')) return 'Classpath + properties → AutoConfiguration → Default Beans → Embedded Server';
+  return 'Client/Request → Spring Application → Service → Repository/Dependency\n                         ↘ result or exception';
+}
+
+function getSpringCode(title) {
+  const normalized = title.toLowerCase();
+  if (normalized.includes('rest') || normalized.includes('mapping') || normalized.includes('controller')) {
+    return `@RestController
+@RequestMapping("/api/accounts")
+class AccountController {
+  private final AccountService service;
+
+  @GetMapping("/{id}")
+  AccountResponse find(@PathVariable long id) {
+    return service.find(id);
+  }
+}`;
+  }
+  if (normalized.includes('security')) {
+    return `@Configuration
+@EnableMethodSecurity
+class SecurityConfig {
+  @Bean
+  SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
+    return http
+      .csrf(csrf -> csrf.disable())
+      .authorizeHttpRequests(auth -> auth
+        .requestMatchers("/actuator/health").permitAll()
+        .anyRequest().authenticated())
+      .oauth2ResourceServer(oauth -> oauth.jwt(jwt -> {}))
+      .build();
+  }
+}`;
+  }
+  if (normalized.includes('transaction')) {
+    return `@Service
+class PaymentService {
+  @Transactional
+  void transfer(TransferRequest request) {
+    debitRepository.debit(request.from(), request.amount());
+    creditRepository.credit(request.to(), request.amount());
+  }
+}`;
+  }
+  if (normalized.includes('jpa') || normalized.includes('n+1')) {
+    return `@EntityGraph(attributePaths = "items")
+@Query("select o from Order o")
+List<Order> findAllWithItems();
+
+// Or with a fetch join:
+@Query("select o from Order o join fetch o.items")
+List<Order> findAllWithItems();`;
+  }
+  if (normalized.includes('kafka')) {
+    return `@Service
+class AccountEventPublisher {
+  private final KafkaTemplate<String, AccountEvent> kafka;
+
+  void publish(AccountEvent event) {
+    kafka.send("account-events", event.accountId(), event);
+  }
+}`;
+  }
+  if (normalized.includes('exception')) {
+    return `@RestControllerAdvice
+class ApiExceptionHandler {
+  @ExceptionHandler(AccountNotFoundException.class)
+  ProblemDetail handle(AccountNotFoundException ex) {
+    ProblemDetail problem = ProblemDetail.forStatus(HttpStatus.NOT_FOUND);
+    problem.setDetail(ex.getMessage());
+    return problem;
+  }
+}`;
+  }
+  if (normalized.includes('retry')) {
+    return `@Retryable(
+  retryFor = ExternalServiceUnavailableException.class,
+  maxAttempts = 3,
+  backoff = @Backoff(delay = 500, multiplier = 2)
+)
+ExternalResponse call(ExternalRequest request) {
+  return externalClient.call(request);
+}`;
+  }
+  if (normalized.includes('circuit')) {
+    return `@CircuitBreaker(name = "payments", fallbackMethod = "fallback")
+PaymentResponse pay(PaymentRequest request) {
+  return paymentClient.pay(request);
+}
+
+PaymentResponse fallback(PaymentRequest request, Throwable error) {
+  return PaymentResponse.pending("Payment queued for retry");
+}`;
+  }
+  if (normalized.includes('actuator')) {
+    return `management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,metrics,prometheus
+  endpoint:
+    health:
+      show-details: when_authorized`;
+  }
+  if (normalized.includes('profile')) {
+    return `@Configuration
+@Profile("prod")
+class ProductionConfig {
+  @Bean
+  PaymentGateway paymentGateway() {
+    return new AwsPaymentGateway();
+  }
+}`;
+  }
+  if (normalized.includes('aop')) {
+    return `@Aspect
+@Component
+class AuditAspect {
+  @Around("@annotation(Audited)")
+  Object audit(ProceedingJoinPoint joinPoint) throws Throwable {
+    long started = System.nanoTime();
+    try {
+      return joinPoint.proceed();
+    } finally {
+      auditStore.record(joinPoint.getSignature().getName(), started);
+    }
+  }
+}`;
+  }
+  if (normalized.includes('jpa')) {
+    return `@Entity
+class Account {
+  @Id
+  @GeneratedValue
+  private Long id;
+
+  @Column(nullable = false)
+  private String ownerId;
+
+  @Column(nullable = false)
+  private BigDecimal balance;
+}`;
+  }
+  return `@Service
+class InterviewService {
+  private final InterviewRepository repository;
+
+  InterviewResult execute(String requestId) {
+    return repository.findByRequestId(requestId)
+      .orElseThrow(() -> new NotFoundException(requestId));
+  }
+}`;
+}
+
 const springQuestions = [
   ['What is Spring Boot?', 'Spring Boot is an opinionated Spring application framework that provides auto-configuration, embedded servers, dependency management, production metrics, and starter dependencies.'],
   ['What is dependency injection?', 'Dependency injection lets the Spring container create and supply collaborators through constructors, setters, or fields. Constructor injection is generally preferred because it makes required dependencies explicit and testable.'],
@@ -79,7 +244,13 @@ const springQuestions = [
   category: 'Spring Boot',
   number: `SB-${index + 1}`,
   title,
-  blocks: [{ type: 'paragraph', text: answer }],
+  blocks: [
+    { type: 'paragraph', text: answer },
+    { type: 'subheading', text: 'Architecture diagram' },
+    { type: 'diagram', text: getSpringDiagram(title) },
+    { type: 'subheading', text: 'Java code example' },
+    { type: 'code', text: getSpringCode(title) },
+  ],
 }));
 
 function cleanText(value) {
@@ -302,6 +473,18 @@ export default function JpmcFullStackCatalog() {
                   }
                   if (block.type === 'code') {
                     return <pre key={index}><code>{block.text}</code></pre>;
+                  }
+                  if (block.type === 'subheading') {
+                    return <h3 key={index}>{block.text}</h3>;
+                  }
+                  if (block.type === 'diagram') {
+                    return (
+                      <div className="spring-diagram" key={index}>
+                        {block.text.split('\n').map((line, lineIndex) => (
+                          <div className="spring-diagram-line" key={lineIndex}>{line}</div>
+                        ))}
+                      </div>
+                    );
                   }
                   return <p key={index}>{block.text}</p>;
                 })}
