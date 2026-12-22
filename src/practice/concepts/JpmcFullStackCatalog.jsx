@@ -14,12 +14,6 @@ const sources = [
     source: 'https://github.com/Devinterview-io/react-interview-questions',
   },
   {
-    category: 'Spring Boot',
-    title: 'Java, JEE, Spring and microservices',
-    raw: 'https://raw.githubusercontent.com/yassine-mabrouk/-QuestionsInterview_Java_JEE_SpringBoot_Microservices/main/README.md',
-    source: 'https://github.com/yassine-mabrouk/-QuestionsInterview_Java_JEE_SpringBoot_Microservices',
-  },
-  {
     category: 'AWS',
     title: 'AWS interview questions',
     raw: 'https://raw.githubusercontent.com/Devinterview-io/aws-interview-questions/main/README.md',
@@ -53,6 +47,40 @@ const scenarios = [
       'Deploy containers to ECS or EKS behind an Application Load Balancer. Place private subnets around services and databases, terminate TLS at the edge or load balancer, use IAM roles rather than access keys, store secrets in Secrets Manager, and rotate credentials. Use RDS Multi-AZ for relational data, CloudWatch for metrics and alarms, and least-privilege security groups. Deploy with immutable artifacts and a rolling or canary release.',
   },
 ];
+
+const springQuestions = [
+  ['What is Spring Boot?', 'Spring Boot is an opinionated Spring application framework that provides auto-configuration, embedded servers, dependency management, production metrics, and starter dependencies.'],
+  ['What is dependency injection?', 'Dependency injection lets the Spring container create and supply collaborators through constructors, setters, or fields. Constructor injection is generally preferred because it makes required dependencies explicit and testable.'],
+  ['What is Spring IoC container?', 'The IoC container manages bean creation, configuration, dependency wiring, and lifecycle. Core interfaces include BeanFactory and the ApplicationContext.'],
+  ['What is an application context?', 'An application context is a BeanFactory with enterprise features such as component scanning, lifecycle callbacks, internationalization, environment access, and event publication.'],
+  ['What is a Spring Bean?', 'A bean is an object created and managed by the Spring IoC container. Beans are declared with annotations or Java configuration and are identified by names or types.'],
+  ['What is component scanning?', 'Component scanning discovers classes annotated with stereotypes such as @Component, @Service, @Repository, and @Controller and registers them as beans.'],
+  ['What does @SpringBootApplication do?', 'It combines @Configuration, @EnableAutoConfiguration, and @ComponentScan. It starts auto-configuration and scanning from the application package.'],
+  ['How does Spring Boot auto-configuration work?', 'Auto-configuration uses classpath libraries, bean conditions, and application properties to create default beans only when the application has not defined a conflicting bean.'],
+  ['What is Spring Boot starter?', 'A starter is a dependency bundle that brings in a framework area and its compatible dependencies. For example, spring-boot-starter-web includes an embedded server and Spring MVC.'],
+  ['What is an embedded server?', 'Spring Boot can package a server such as Tomcat or Jetty inside the application, so it runs through a Java process instead of deploying to an external server.'],
+  ['What is @RestController?', '@RestController combines @Controller and @ResponseBody. Methods return serialized response data rather than view names.'],
+  ['What is @RequestMapping?', '@RequestMapping maps HTTP requests to handler methods. Specialized annotations include @GetMapping, @PostMapping, @PutMapping, and @DeleteMapping.'],
+  ['What is @RequestParam vs @PathVariable?', '@RequestParam reads a query or form parameter. @PathVariable reads a value embedded in the URL path.'],
+  ['How does Spring Security protect a REST API?', 'Configure authentication, authorization, password or token handling, CSRF policy, CORS, security headers, and endpoint rules. JWT bearer APIs commonly validate a signed token and apply method or URL authorization.'],
+  ['What is Spring AOP?', 'Aspect-Oriented Programming separates cross-cutting concerns such as logging, security, and transactions from business code using aspects and advice around join points.'],
+  ['What is a Spring transaction?', 'A transaction groups operations so they commit together or roll back when failures occur. @Transactional uses a proxy or aspect to manage the transaction boundary.'],
+  ['What is JPA in Spring?', 'Spring Data JPA uses JPA repositories and entity mappings to reduce SQL and CRUD implementation code while allowing JPQL or native queries where needed.'],
+  ['What is N+1 query problem?', 'An N+1 problem loads a collection with one query and then executes one additional query for each item. Fix it with fetch joins, entity graphs, projections, or explicit batching.'],
+  ['What is Spring Actuator?', 'Actuator exposes health, metrics, environment, and operational endpoints for monitoring and management. Production endpoints should be secured and limited.'],
+  ['What is Spring Profile?', 'Profiles activate environment-specific configuration such as dev, test, or prod. Use @Profile or spring.profiles.active and externalized properties.'],
+  ['What is an exception handler?', '@ControllerAdvice and @ExceptionHandler centralize API error handling and return consistent status codes and response bodies.'],
+  ['What is Spring Retry?', 'Spring Retry retries a call according to policy, backoff, and exception conditions. Retries must be bounded and only used for operations that are safe to repeat.'],
+  ['What is circuit breaker?', 'A circuit breaker stops repeated calls to a failing dependency, moves to a fallback or open state, and periodically probes recovery.'],
+  ['What is distributed tracing?', 'Distributed tracing assigns a trace ID and span IDs across HTTP and messaging calls so one request can be followed through multiple services.'],
+  ['How do Spring services publish Kafka messages?', 'Define a producer template or KafkaTemplate and topic configuration. Add idempotency and an outbox for database-plus-event consistency. Consumers use acknowledgements and a retry or DLQ strategy.'],
+].map(([title, answer], index) => ({
+  id: `Spring-Boot-${index + 1}`,
+  category: 'Spring Boot',
+  number: `SB-${index + 1}`,
+  title,
+  blocks: [{ type: 'paragraph', text: answer }],
+}));
 
 function cleanText(value) {
   return value
@@ -168,6 +196,7 @@ export default function JpmcFullStackCatalog() {
       const loaded = groups.flat();
       const withScenarios = [
         ...loaded,
+        ...springQuestions,
         ...scenarios.map((scenario, index) => ({
           id: `JPMC-Scenario-${index + 1}`,
           category: scenario.category,
@@ -283,6 +312,9 @@ export default function JpmcFullStackCatalog() {
                     {source.category} source →
                   </a>
                 ))}
+                <a href="https://spring.io/guides" target="_blank" rel="noreferrer">
+                  Spring Boot guides →
+                </a>
               </div>
             </section>
           )}

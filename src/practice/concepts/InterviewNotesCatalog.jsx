@@ -61,7 +61,7 @@ function parseIndex(markdown) {
   return [...unique.values()];
 }
 
-function extractSection(markdown, anchor) {
+function extractSection(markdown, anchor, label) {
   if (!markdown) return [];
   const lines = markdown.split(/\r?\n/);
   const target = githubSlug(anchor);
@@ -71,7 +71,10 @@ function extractSection(markdown, anchor) {
   lines.forEach((line, index) => {
     const match = line.match(/^#{1,6}\s+(.+)$/);
     if (!match) return;
-    if (target && githubSlug(match[1]) === target) {
+    if (
+      (target && githubSlug(match[1]) === target)
+      || (label && githubSlug(match[1]) === githubSlug(label))
+    ) {
       start = index;
       headingLevel = line.indexOf(' ');
     }
@@ -149,6 +152,13 @@ function extractSection(markdown, anchor) {
   flushParagraph();
   flushList();
 
+  if (!blocks.length) {
+    blocks.push({
+      type: 'paragraph',
+      text: 'This note does not contain a readable answer section in the matching heading. Open the source note for the complete content.',
+    });
+  }
+
   return blocks;
 }
 
@@ -198,7 +208,7 @@ export default function InterviewNotesCatalog() {
       })
       .then((markdown) => {
         if (!active) return;
-        setSelectedBlocks(extractSection(markdown, selected.anchor));
+        setSelectedBlocks(extractSection(markdown, selected.anchor, selected.label));
         setContentStatus('loaded');
       })
       .catch(() => {

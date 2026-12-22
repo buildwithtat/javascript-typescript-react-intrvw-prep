@@ -59,14 +59,12 @@ export default function App() {
           const sources = [
             'https://raw.githubusercontent.com/Devinterview-io/java-interview-questions/main/README.md',
             'https://raw.githubusercontent.com/Devinterview-io/react-interview-questions/main/README.md',
-            'https://raw.githubusercontent.com/yassine-mabrouk/-QuestionsInterview_Java_JEE_SpringBoot_Microservices/main/README.md',
             'https://raw.githubusercontent.com/Devinterview-io/aws-interview-questions/main/README.md',
           ];
           const documents = await Promise.all(sources.map((url) => fetch(url).then((response) => response.ok ? response.text() : '')));
-          const count = documents.reduce((sum, markdown, index) => {
-            if (index === 2) return sum + (markdown.match(/^-\s*\d+\s*\./gm) || []).length;
-            return sum + (markdown.match(/^##\s+\d+\.\s+/gm) || []).length;
-          }, 4);
+          const count = documents.reduce((sum, markdown) =>
+            sum + (markdown.match(/^##\s+\d+\.\s+/gm) || []).length,
+          29);
           return [topic.title, count];
         }
         const response = await fetch(topic.sourceRaw);
