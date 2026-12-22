@@ -12,6 +12,7 @@ A React and Vite interview-practice application with searchable interview questi
 - [Realtime Interview Notes](https://github.com/sunilsoni/interviewnotes)
 - [JPMC Full Stack preparation](https://devinterview.io/questions/web-and-mobile-development/)
 - JPMC coding round practice problems
+- JPMC Spring Boot design use cases and SQL interview Q&A
 
 The app also tracks confirmed practice progress in browser local storage and displays it on the dashboard.
 
