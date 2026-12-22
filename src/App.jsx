@@ -8,6 +8,7 @@ const topicDefinitions = [
   { title: 'Java Interview', category: 'Java', icon: 'JV', tone: 'yellow', sourceRaw: 'https://raw.githubusercontent.com/sudheerj/java-interview-questions/master/README.md' },
   { title: 'DSA in Java', category: 'DSA', icon: 'DSA', tone: 'violet', sourceRaw: 'https://vishal023.github.io/Data-Structure-and-Algorithms/' },
   { title: 'Realtime Interview Notes', category: 'Interview Notes', icon: 'IN', tone: 'green', sourceRaw: 'https://raw.githubusercontent.com/sunilsoni/interviewnotes/main/README.md' },
+  { title: 'JPMC Full Stack', category: 'JPMC Full Stack', icon: 'JPMC', tone: 'blue', sourceRaw: 'jpmc-fullstack' },
 ];
 
 const questions = [
@@ -54,6 +55,20 @@ export default function App() {
     let active = true;
     Promise.all(topicDefinitions.map(async (topic) => {
       try {
+        if (topic.category === 'JPMC Full Stack') {
+          const sources = [
+            'https://raw.githubusercontent.com/Devinterview-io/java-interview-questions/main/README.md',
+            'https://raw.githubusercontent.com/Devinterview-io/react-interview-questions/main/README.md',
+            'https://raw.githubusercontent.com/yassine-mabrouk/-QuestionsInterview_Java_JEE_SpringBoot_Microservices/main/README.md',
+            'https://raw.githubusercontent.com/Devinterview-io/aws-interview-questions/main/README.md',
+          ];
+          const documents = await Promise.all(sources.map((url) => fetch(url).then((response) => response.ok ? response.text() : '')));
+          const count = documents.reduce((sum, markdown, index) => {
+            if (index === 2) return sum + (markdown.match(/^-\s*\d+\s*\./gm) || []).length;
+            return sum + (markdown.match(/^##\s+\d+\.\s+/gm) || []).length;
+          }, 4);
+          return [topic.title, count];
+        }
         const response = await fetch(topic.sourceRaw);
         if (!response.ok) return [topic.title, 0];
         const markdown = await response.text();

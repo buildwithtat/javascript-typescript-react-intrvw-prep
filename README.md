@@ -10,6 +10,7 @@ A React and Vite interview-practice application with searchable interview questi
 - [Java Interview Programs](https://github.com/sathishmepco/Java-Interview-Programs)
 - [Java DSA Solutions](https://vishal023.github.io/Data-Structure-and-Algorithms/)
 - [Realtime Interview Notes](https://github.com/sunilsoni/interviewnotes)
+- [JPMC Full Stack preparation](https://github.com/yassine-mabrouk/-QuestionsInterview_Java_JEE_SpringBoot_Microservices)
 
 The app also tracks confirmed practice progress in browser local storage and displays it on the dashboard.
 

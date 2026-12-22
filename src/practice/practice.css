@@ -267,6 +267,51 @@
   grid-template-columns: 18px 1fr 4px;
 }
 
+.jpmc-layout {
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+
+.jpmc-category-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 14px;
+}
+
+.jpmc-category-bar button {
+  min-height: 36px;
+  border: 1px solid #e5e8ef;
+  border-radius: 99px;
+  padding: 0 12px;
+  color: #747d8d;
+  background: #fff;
+  font-size: 12px;
+  font-weight: 700;
+}
+
+.jpmc-category-bar button.active {
+  border-color: #dedafd;
+  color: #6556d9;
+  background: #f0effb;
+}
+
+.jpmc-source-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  padding: 0 16px 16px;
+}
+
+.jpmc-source-links a {
+  border-radius: 7px;
+  padding: 7px 9px;
+  color: #6556d9;
+  background: #efeffb;
+  font-size: 11px;
+  font-weight: 700;
+  text-decoration: none;
+}
+
 .interview-answer {
   max-height: 270px;
   overflow: auto;
