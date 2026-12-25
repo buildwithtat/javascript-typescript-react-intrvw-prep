@@ -602,6 +602,464 @@
   line-height: 1.75;
 }
 
+.master-layout {
+  grid-template-columns: 340px minmax(0, 1fr);
+}
+
+.master-browser-list {
+  max-height: calc(100vh - 330px);
+}
+
+.master-answer .master-summary {
+  border-left: 3px solid #6556d9;
+  margin: 0 0 8px;
+  padding: 10px 14px;
+  border-radius: 0 8px 8px 0;
+  background: #f7f7fd;
+  font-weight: 700;
+}
+
+.master-meta {
+  display: flex;
+  gap: 8px;
+  margin: -6px 0 16px;
+}
+
+.master-meta span {
+  border-radius: 99px;
+  padding: 5px 9px;
+  color: #6556d9;
+  background: #efeffb;
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.java-roadmap-layout {
+  display: grid;
+  grid-template-columns: 230px 280px minmax(0, 1fr);
+  gap: 16px;
+  min-height: calc(100vh - 230px);
+}
+
+.java-roadmap-modules,
+.java-roadmap-topics {
+  overflow: hidden;
+  border: 1px solid #edf0f4;
+  border-radius: 12px;
+  background: #fff;
+}
+
+.java-roadmap-module-list,
+.java-roadmap-topic-list {
+  max-height: calc(100vh - 390px);
+  min-height: 300px;
+  overflow-y: auto;
+  border-top: 1px solid #edf0f4;
+}
+
+.java-roadmap-module {
+  width: 100%;
+  min-height: 52px;
+  display: grid;
+  grid-template-columns: 30px 1fr;
+  align-items: center;
+  gap: 6px;
+  border: 0;
+  border-bottom: 1px solid #f1f3f6;
+  padding: 8px 10px;
+  color: #667084;
+  background: #fff;
+  text-align: left;
+}
+
+.java-roadmap-module span,
+.java-roadmap-module em {
+  color: #aaaebb;
+  font-size: 10px;
+  font-style: normal;
+}
+
+.java-roadmap-module strong {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.java-roadmap-module em {
+  grid-column: 2;
+  margin-top: -5px;
+  padding-bottom: 3px;
+}
+
+.java-roadmap-module.active,
+.java-roadmap-topic.active {
+  background: #f1f0fc;
+}
+
+.java-roadmap-module.active strong,
+.java-roadmap-topic.active strong {
+  color: #6556d9;
+}
+
+.java-roadmap-topic-heading {
+  min-height: 40px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 8px 12px;
+  border-bottom: 1px solid #edf0f4;
+  color: #667084;
+  font-size: 12px;
+}
+
+.java-roadmap-topic-heading span {
+  color: #aaaebb;
+  font-size: 10px;
+}
+
+.java-roadmap-topic {
+  width: 100%;
+  min-height: 48px;
+  display: grid;
+  grid-template-columns: 48px 1fr;
+  align-items: center;
+  gap: 8px;
+  border: 0;
+  border-bottom: 1px solid #f1f3f6;
+  padding: 7px 10px;
+  color: #667084;
+  background: #fff;
+  text-align: left;
+}
+
+.java-roadmap-topic span {
+  color: #aaaebb;
+  font-size: 10px;
+}
+
+.java-roadmap-topic strong {
+  font-size: 12px;
+  line-height: 1.35;
+}
+
+.java-roadmap-answer h2,
+.java-roadmap-answer h3 {
+  scroll-margin-top: 20px;
+}
+
+.mermaid-diagram {
+  overflow-x: auto;
+  margin: 18px 0;
+  border: 1px solid #e5e8ef;
+  border-radius: 10px;
+  padding: 18px;
+  background: #fff;
+  text-align: center;
+}
+
+.mermaid-diagram svg {
+  max-width: 100%;
+  height: auto;
+}
+
+.mermaid-diagram-error {
+  border: 1px solid #f2d3d7;
+  color: #9a5963;
+  background: #fff7f8;
+}
+
+.roadmap-chat-launcher {
+  position: fixed;
+  right: 24px;
+  bottom: 24px;
+  z-index: 30;
+  height: 48px;
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  border: 0;
+  border-radius: 99px;
+  padding: 0 16px 0 8px;
+  color: #fff;
+  background: #6556d9;
+  box-shadow: 0 12px 30px rgba(78, 68, 160, 0.28);
+  font-weight: 800;
+  cursor: pointer;
+}
+
+.roadmap-chat-launcher span {
+  width: 34px;
+  height: 34px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.16);
+  font-size: 12px;
+}
+
+.roadmap-chat-launcher.active {
+  background: #454e60;
+}
+
+.roadmap-chat-panel {
+  position: fixed;
+  right: 24px;
+  bottom: 84px;
+  z-index: 29;
+  width: min(390px, calc(100vw - 48px));
+  height: min(680px, calc(100vh - 150px));
+  display: grid;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  overflow: hidden;
+  border: 1px solid #e5e8ef;
+  border-radius: 16px;
+  background: #fff;
+  box-shadow: 0 18px 50px rgba(35, 42, 58, 0.18);
+}
+
+.roadmap-chat-header {
+  min-height: 68px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  border-bottom: 1px solid #edf0f4;
+  padding: 12px 14px;
+  background: #fafbfc;
+}
+
+.roadmap-chat-header p {
+  margin: 0 0 3px;
+  color: #969dab;
+  font-size: 10px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+}
+
+.roadmap-chat-header strong {
+  display: block;
+  max-width: 250px;
+  overflow: hidden;
+  color: #4d5665;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.chat-status {
+  flex: none;
+  border-radius: 99px;
+  padding: 5px 8px;
+  color: #7d8695;
+  background: #eef0f4;
+  font-size: 9px;
+  font-weight: 800;
+}
+
+.chat-status.ai {
+  color: #397d5e;
+  background: #e5f3ec;
+}
+
+.roadmap-chat-messages {
+  overflow-y: auto;
+  padding: 14px;
+  background:
+    radial-gradient(circle at top right, rgba(101, 86, 217, 0.06), transparent 180px),
+    #fff;
+}
+
+.roadmap-chat-welcome {
+  border: 1px solid #eceef3;
+  border-radius: 12px;
+  padding: 14px;
+  background: #fafbfc;
+}
+
+.roadmap-chat-welcome h3 {
+  margin: 0 0 6px;
+  color: #4d5665;
+  font-size: 15px;
+}
+
+.roadmap-chat-welcome p {
+  margin: 0 0 12px;
+  color: #747d8d;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.chat-suggestions {
+  display: grid;
+  gap: 7px;
+}
+
+.chat-suggestions button {
+  min-height: 34px;
+  border: 1px solid #e5e2fb;
+  border-radius: 8px;
+  padding: 6px 8px;
+  color: #6556d9;
+  background: #f7f6fd;
+  font-size: 11px;
+  font-weight: 700;
+  text-align: left;
+}
+
+.chat-message {
+  max-width: 92%;
+  margin: 10px 0;
+  border-radius: 12px;
+  padding: 10px 12px;
+  color: #5d6675;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.chat-message.user {
+  margin-left: auto;
+  color: #fff;
+  background: #6556d9;
+}
+
+.chat-message.user p {
+  margin: 0;
+  color: inherit;
+}
+
+.chat-message.assistant {
+  margin-right: auto;
+  border: 1px solid #eceef3;
+  background: #fafbfc;
+}
+
+.chat-response-text p {
+  margin: 5px 0;
+  color: inherit;
+  line-height: 1.55;
+  white-space: normal;
+}
+
+.chat-response-text h4 {
+  margin: 10px 0 5px;
+  color: #4d5665;
+  font-size: 13px;
+}
+
+.chat-response-text .chat-list-item {
+  margin-left: 4px;
+}
+
+.chat-code {
+  overflow-x: auto;
+  border-radius: 8px;
+  padding: 10px;
+  color: #dbe3f0;
+  background: #202735;
+  font-size: 11px;
+}
+
+.chat-message .mermaid-diagram {
+  min-width: 250px;
+  margin: 8px -4px;
+  padding: 8px;
+  background: #fff;
+}
+
+.chat-loading {
+  width: 62px;
+  display: flex;
+  gap: 5px;
+  align-items: center;
+  justify-content: center;
+  padding: 12px;
+}
+
+.chat-loading span {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: #aaaebb;
+  animation: chat-bounce 1s infinite alternate;
+}
+
+.chat-loading span:nth-child(2) {
+  animation-delay: 0.2s;
+}
+
+.chat-loading span:nth-child(3) {
+  animation-delay: 0.4s;
+}
+
+.roadmap-chat-form {
+  display: grid;
+  grid-template-columns: 1fr auto;
+  align-items: end;
+  gap: 8px;
+  border-top: 1px solid #edf0f4;
+  padding: 10px;
+  background: #fff;
+}
+
+.roadmap-chat-form textarea {
+  min-height: 54px;
+  resize: none;
+  border: 1px solid #e5e8ef;
+  border-radius: 9px;
+  padding: 8px 10px;
+  outline: none;
+  color: #4d5665;
+  font: inherit;
+  font-size: 12px;
+}
+
+.roadmap-chat-form textarea:focus {
+  border-color: #6556d9;
+  box-shadow: 0 0 0 3px #efeffb;
+}
+
+.roadmap-chat-form button {
+  height: 54px;
+  border: 0;
+  border-radius: 9px;
+  padding: 0 12px;
+  color: #fff;
+  background: #6556d9;
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.roadmap-chat-form button:disabled {
+  background: #b9bec8;
+  cursor: default;
+}
+
+@keyframes chat-bounce {
+  from { transform: translateY(2px); opacity: 0.45; }
+  to { transform: translateY(-3px); opacity: 1; }
+}
+
+@media (max-width: 760px) {
+  .roadmap-chat-panel {
+    right: 12px;
+    bottom: 74px;
+    width: calc(100vw - 24px);
+    height: calc(100vh - 130px);
+  }
+
+  .roadmap-chat-launcher {
+    right: 12px;
+    bottom: 12px;
+  }
+}
+
+@media (max-width: 980px) {
+  .java-roadmap-layout {
+    grid-template-columns: 220px 260px minmax(0, 1fr);
+  }
+}
+
 .catalog-answer-content h3 {
   margin: 24px 0 8px;
   font-size: 14px;

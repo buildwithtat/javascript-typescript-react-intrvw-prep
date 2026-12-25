@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import GitHubInterviewCatalog from './concepts/GitHubInterviewCatalog.jsx';
 import SystemDesignCatalog from './concepts/SystemDesignCatalog.jsx';
-import JavaProgramsCatalog from './concepts/JavaProgramsCatalog.jsx';
+import JavaRoadmapCatalog from './concepts/JavaRoadmapCatalog.jsx';
 import DsaCatalog from './concepts/DsaCatalog.jsx';
 import InterviewNotesCatalog from './concepts/InterviewNotesCatalog.jsx';
 import JpmcFullStackCatalog from './concepts/JpmcFullStackCatalog.jsx';
 import JpmcCodingCatalog from './concepts/JpmcCodingCatalog.jsx';
+import MasterInterviewCatalog from './concepts/MasterInterviewCatalog.jsx';
 
 const concepts = [
   {
@@ -52,23 +53,18 @@ const concepts = [
     component: () => <SystemDesignCatalog />,
   },
   {
-    id: 'java-questions',
-    label: 'Java Interview Q&A',
-    parent: 'Java',
-    group: 'Java Interview',
-    component: () => <GitHubInterviewCatalog
-      title="Java Interview Questions"
-      eyebrow="Java Interview Questions"
-      source="https://github.com/sudheerj/java-interview-questions"
-      sourceRaw="https://raw.githubusercontent.com/sudheerj/java-interview-questions/master/README.md"
-    />,
+    id: 'system-design-top-16',
+    label: 'Top 16 System Design',
+    parent: 'System Design',
+    group: 'Curated Interview Set',
+    component: () => <MasterInterviewCatalog category="System Design" />,
   },
   {
-    id: 'java-programs',
-    label: 'Java Interview Programs',
+    id: 'java-complete-roadmap',
+    label: 'Java Complete Roadmap',
     parent: 'Java',
-    group: 'Coding Programs',
-    component: () => <JavaProgramsCatalog />,
+    group: 'Java Learning Roadmap',
+    component: () => <JavaRoadmapCatalog />,
   },
   {
     id: 'dsa-java',
@@ -76,6 +72,13 @@ const concepts = [
     parent: 'DSA',
     group: 'Data Structures and Algorithms',
     component: () => <DsaCatalog />,
+  },
+  {
+    id: 'dsa-top-16',
+    label: 'Top 16 DSA Topics',
+    parent: 'DSA',
+    group: 'Curated Interview Set',
+    component: () => <MasterInterviewCatalog category="DSA" />,
   },
   {
     id: 'interview-notes',

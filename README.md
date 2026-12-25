@@ -6,13 +6,14 @@ A React and Vite interview-practice application with searchable interview questi
 - [ReactJS Interview Questions](https://github.com/sudheerj/reactjs-interview-questions)
 - [TypeScript Interview Questions](https://github.com/Devinterview-io/typescript-interview-questions)
 - [System Design Interview Questions](https://github.com/AkshayAshokCode/System-Design-Interview-Questions-and-Answers)
-- [Java Interview Questions](https://github.com/sudheerj/java-interview-questions)
-- [Java Interview Programs](https://github.com/sathishmepco/Java-Interview-Programs)
+- [Java Complete Roadmap](https://github.com/ajayduraisamy/java-complete-roadmap)
 - [Java DSA Solutions](https://vishal023.github.io/Data-Structure-and-Algorithms/)
 - [Realtime Interview Notes](https://github.com/sunilsoni/interviewnotes)
 - [JPMC Full Stack preparation](https://devinterview.io/questions/web-and-mobile-development/)
 - JPMC coding round practice problems
 - JPMC Spring Boot design use cases and SQL interview Q&A
+- Top 16 DSA interview topics with Java patterns
+- Top 16 system design interview topics with architecture walkthroughs
 
 The app also tracks confirmed practice progress in browser local storage and displays it on the dashboard.
 
@@ -82,6 +83,27 @@ npm run preview
 7. Return to the dashboard to review progress.
 
 Practice confirmation is stored locally in the browser. Clearing site data also clears the tracker.
+
+## Java Roadmap Tutor
+
+The Java Complete Roadmap includes a chat tutor in the bottom-right corner. It uses the currently open module or topic as source context and can generate:
+
+- Beginner-friendly explanations
+- Java interview answers
+- Mermaid flowcharts and architecture diagrams
+- Interview exercises and implementation guidance
+
+Copy `.env.example` to `.env` for optional provider configuration:
+
+```text
+GITHUB_TOKEN=optional-higher-github-rate-limit
+AI_API_KEY=your-openai-compatible-api-key
+AI_API_URL=https://api.openai.com/v1/chat/completions
+AI_MODEL=gpt-4o-mini
+API_PORT=8787
+```
+
+If no AI key is configured, the tutor remains available in source-mode and builds answers and diagrams from the roadmap content.
 
 ## Project Structure
 

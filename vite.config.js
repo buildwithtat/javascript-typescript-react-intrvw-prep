@@ -8,6 +8,11 @@ export default defineConfig({
   define: {
     __WINDOWS_USERNAME__: JSON.stringify(process.env.USERNAME || 'Guest'),
   },
+  server: {
+    proxy: {
+      '/api': 'http://localhost:8787',
+    },
+  },
   build: {
     rollupOptions: {
       input: {
