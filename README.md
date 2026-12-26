@@ -29,7 +29,7 @@ The app also tracks confirmed practice progress in browser local storage and dis
 ## Requirements
 
 - Windows, macOS, or Linux
-- Node.js 20 or newer
+- Node.js 20.19+ or Node.js 22 LTS
 - npm 10 or newer
 
 ## Windows native dependency fix
