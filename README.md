@@ -30,7 +30,20 @@ The app also tracks confirmed practice progress in browser local storage and dis
 
 - Windows, macOS, or Linux
 - Node.js 20 or newer
-- npm
+- npm 10 or newer
+
+## Windows native dependency fix
+
+If a Windows machine reports a Rolldown, esbuild, or optional native-binding error, remove the stale installation and reinstall from the lockfile:
+
+```powershell
+Remove-Item -Recurse -Force node_modules -ErrorAction SilentlyContinue
+Remove-Item -Force package-lock.json -ErrorAction SilentlyContinue
+npm install
+npm run build
+```
+
+This project pins Vite to `6.4.1`, avoiding Vite 8/Rolldown optional native bindings that can trigger ARM64 or Application Control conflicts.
 
 ## Setup
 
