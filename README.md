@@ -84,27 +84,6 @@ npm run preview
 
 Practice confirmation is stored locally in the browser. Clearing site data also clears the tracker.
 
-## Java Roadmap Tutor
-
-The Java Complete Roadmap includes a chat tutor in the bottom-right corner. It uses the currently open module or topic as source context and can generate:
-
-- Beginner-friendly explanations
-- Java interview answers
-- Mermaid flowcharts and architecture diagrams
-- Interview exercises and implementation guidance
-
-Copy `.env.example` to `.env` for optional provider configuration:
-
-```text
-GITHUB_TOKEN=optional-higher-github-rate-limit
-AI_API_KEY=your-openai-compatible-api-key
-AI_API_URL=https://api.openai.com/v1/chat/completions
-AI_MODEL=gpt-4o-mini
-API_PORT=8787
-```
-
-If no AI key is configured, the tutor remains available in source-mode and builds answers and diagrams from the roadmap content.
-
 ## Project Structure
 
 ```text

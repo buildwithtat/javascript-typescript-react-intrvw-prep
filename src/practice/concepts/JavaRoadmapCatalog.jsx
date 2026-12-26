@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import mermaid from 'mermaid';
 
 const REPO_URL = 'https://github.com/ajayduraisamy/java-complete-roadmap';
@@ -120,9 +120,7 @@ function parseMarkdown(markdown) {
       });
       return;
     }
-    if (/^\|/.test(trimmed) || /^[-:]+\s*\|/.test(trimmed)) {
-      return;
-    }
+    if (/^\|/.test(trimmed) || /^[-:]+\s*\|/.test(trimmed)) return;
     if (/^[-*]\s+/.test(trimmed)) {
       flushParagraph();
       list.push(cleanText(trimmed.replace(/^[-*]\s+/, '')));
@@ -183,226 +181,6 @@ function MermaidDiagram({ chart, index }) {
       aria-label="Flowchart diagram"
       dangerouslySetInnerHTML={{ __html: svg }}
     />
-  );
-}
-
-function ChatResponse({ content }) {
-  const parts = content.split(/```([a-zA-Z0-9]*)\n([\s\S]*?)```/g);
-  const result = [];
-
-  for (let i = 0; i < parts.length;) {
-    if (i + 2 < parts.length) {
-      const language = parts[i + 1]?.trim().toLowerCase();
-      const code = parts[i + 2];
-      if (language === 'mermaid') {
-        result.push(
-          <MermaidDiagram key={`chat-mermaid-${i}`} chart={code.trim()} index={i} />,
-        );
-      } else if (code !== undefined) {
-        result.push(
-          <pre className="chat-code" key={`chat-code-${i}`}>
-            <code>{code.trim()}</code>
-          </pre>,
-        );
-      }
-      i += 3;
-    } else {
-      const text = parts[i]
-        .split(/\r?\n/)
-        .filter((line) => line.trim())
-        .map((line, lineIndex) => {
-          const trimmed = line.trim();
-          if (/^#{1,6}\s/.test(trimmed)) {
-            return (
-              <h4 key={`${i}-${lineIndex}`}>
-                {trimmed.replace(/^#{1,6}\s+/, '')}
-              </h4>
-            );
-          }
-          if (/^\d+\.\s/.test(trimmed)) {
-            return (
-              <p className="chat-list-item" key={`${i}-${lineIndex}`}>
-                {trimmed}
-              </p>
-            );
-          }
-          if (/^[-*]\s/.test(trimmed)) {
-            return (
-              <p className="chat-list-item" key={`${i}-${lineIndex}`}>
-                • {trimmed.replace(/^[-*]\s+/, '')}
-              </p>
-            );
-          }
-          return (
-            <p key={`${i}-${lineIndex}`}>
-              {trimmed}
-            </p>
-          );
-        });
-      result.push(
-        <div key={`chat-text-${i}`} className="chat-response-text">
-          {text}
-        </div>,
-      );
-      i += 1;
-    }
-  }
-
-  return result;
-}
-
-function RoadmapChat({ module, topic, sourcePath }) {
-  const [open, setOpen] = useState(false);
-  const [message, setMessage] = useState('');
-  const [messages, setMessages] = useState([]);
-  const [loading, setLoading] = useState(false);
-  const [status, setStatus] = useState(null);
-  const endRef = useRef(null);
-
-  useEffect(() => {
-    fetch('/api/chat/status')
-      .then((response) => response.ok ? response.json() : null)
-      .then((data) => setStatus(data))
-      .catch(() => setStatus(null));
-  }, []);
-
-  useEffect(() => {
-    endRef.current?.scrollIntoView({ behavior: 'smooth' });
-  }, [messages, loading]);
-
-  const sendMessage = async (text) => {
-    const question = String(text || message).trim();
-    if (!question || loading) return;
-
-    setMessages((current) => [...current, { role: 'user', content: question }]);
-    setMessage('');
-    setLoading(true);
-
-    try {
-      const response = await fetch('/api/chat', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          message: question,
-          sourcePath,
-          topic: {
-            module: module?.title || '',
-            title: topic || module?.title || 'Java',
-          },
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || 'The chat request failed.');
-      setMessages((current) => [
-        ...current,
-        { role: 'assistant', content: data.answer },
-      ]);
-    } catch (error) {
-      setMessages((current) => [
-        ...current,
-        { role: 'assistant', content: `I could not answer that request: ${error.message}` },
-      ]);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  const suggestions = [
-    'Explain this topic for beginners',
-    'Create a flowchart for this topic',
-    'Give me interview questions and answers',
-  ];
-
-  return (
-    <>
-      <button
-        type="button"
-        className={open ? 'roadmap-chat-launcher active' : 'roadmap-chat-launcher'}
-        onClick={() => setOpen((current) => !current)}
-        aria-expanded={open}
-        aria-controls="roadmap-chat-panel"
-      >
-        <span>{open ? '×' : 'AI'}</span>
-        {open ? 'Close tutor' : 'Ask Java Tutor'}
-      </button>
-
-      {open && (
-        <aside id="roadmap-chat-panel" className="roadmap-chat-panel" aria-label="Java study tutor">
-          <header className="roadmap-chat-header">
-            <div>
-              <p>Study assistant</p>
-              <strong>{topic || module?.title || 'Java roadmap'}</strong>
-            </div>
-            <span className={status?.aiEnabled ? 'chat-status ai' : 'chat-status'}>
-              {status?.aiEnabled ? 'AI connected' : 'Source mode'}
-            </span>
-          </header>
-
-          <div className="roadmap-chat-messages">
-            {messages.length === 0 && (
-              <div className="roadmap-chat-welcome">
-                <h3>How can I help?</h3>
-                <p>Ask for a simpler explanation, Java example, interview answer, or diagram.</p>
-                <div className="chat-suggestions">
-                  {suggestions.map((suggestion) => (
-                    <button
-                      type="button"
-                      key={suggestion}
-                      onClick={() => sendMessage(suggestion)}
-                    >
-                      {suggestion}
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-            {messages.map((chatMessage, index) => (
-              <div
-                className={`chat-message ${chatMessage.role}`}
-                key={`${chatMessage.role}-${index}`}
-              >
-                {chatMessage.role === 'assistant'
-                  ? <ChatResponse content={chatMessage.content} />
-                  : <p>{chatMessage.content}</p>}
-              </div>
-            ))}
-            {loading && (
-              <div className="chat-message assistant chat-loading">
-                <span />
-                <span />
-                <span />
-              </div>
-            )}
-            <div ref={endRef} />
-          </div>
-
-          <form
-            className="roadmap-chat-form"
-            onSubmit={(event) => {
-              event.preventDefault();
-              sendMessage();
-            }}
-          >
-            <textarea
-              value={message}
-              onChange={(event) => setMessage(event.target.value)}
-              onKeyDown={(event) => {
-                if (event.key === 'Enter' && !event.shiftKey) {
-                  event.preventDefault();
-                  sendMessage();
-                }
-              }}
-              placeholder="Ask about this topic..."
-              rows={2}
-              maxLength={2000}
-            />
-            <button type="submit" disabled={!message.trim() || loading}>
-              Send
-            </button>
-          </form>
-        </aside>
-      )}
-    </>
   );
 }
 
@@ -498,8 +276,6 @@ export default function JavaRoadmapCatalog() {
 
   const active = modules.find((module) => module.folder === activeModule);
   const blocks = parseMarkdown(content);
-  const selectedTopicTitle = topics.find((topic) => topic.file === selectedTopic)?.title
-    || (selectedTopic.endsWith('/README.md') ? active?.title : '');
 
   return (
     <article className="concept-practice github-catalog">
@@ -619,11 +395,6 @@ export default function JavaRoadmapCatalog() {
           )}
         </div>
       )}
-      <RoadmapChat
-        module={active}
-        topic={selectedTopicTitle}
-        sourcePath={selectedTopic}
-      />
     </article>
   );
 }
